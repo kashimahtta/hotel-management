@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Kashi Palace - Hotel Management</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        margin: 0;
+        text-align: center;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      /* LOGIN */
+      .login {
+        margin-top: 120px;
+      }
+
+      .login input {
+        display: block;
+        margin: 10px auto;
+        padding: 10px;
+        width: 200px;
+      }
+
+      button {
+        padding: 10px 15px;
+        margin: 5px;
+        border: none;
+        background: #3498db;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #2980b9;
+      }
+
+      .controls {
+        margin: 15px;
+      }
+
+      .controls input,
+      select {
+        padding: 8px;
+        margin: 5px;
+      }
+
+      .stats {
+        font-weight: bold;
+        margin: 10px;
+      }
+
+      #hotel {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 10px;
+        max-width: 900px;
+        margin: auto;
+        padding: 10px;
+      }
+
+      .room {
+        padding: 12px;
+        border-radius: 5px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .available {
+        background: #2ecc71;
+        color: white;
+      }
+
+      .booked {
+        background: #e74c3c;
+        color: white;
+      }
+
+      /* MOBILE */
+      @media (max-width: 768px) {
+        #hotel {
+          grid-template-columns: repeat(5, 1fr);
+        }
+      }
+
+      @media (max-width: 480px) {
+        #hotel {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- 🔐 LOGIN PAGE -->
+    <div id="loginPage" class="login">
+      <h2>Admin Login</h2>
+      <input id="username" placeholder="Username" />
+      <input id="password" type="password" placeholder="Password" />
+      <button onclick="login()">Login</button>
+      <p id="loginMsg"></p>
+    </div>
+
+    <!-- 🏨 DASHBOARD -->
+    <div id="dashboard" class="hidden">
+      <h1>🏨 Kashi Palace</h1>
+
+      <div class="stats">
+        <span id="bookedCount"></span> |
+        <span id="availableCount"></span>
+      </div>
+
+      <div class="controls">
+        <input type="number" id="searchRoom" placeholder="Search Room No" />
+        <button onclick="searchRoom()">Search</button>
+
+        <select id="floorFilter" onchange="filterByFloor()">
+          <option value="all">All Floors</option>
+          <script>
+            for (let i = 1; i <= 10; i++)
+              document.write(`<option value="${i}">Floor ${i}</option>`);
+          </script>
+        </select>
+
+        <button onclick="showAllRooms()">Show All</button>
+        <button onclick="showAvailableRooms()">Available</button>
+      </div>
+
+      <div id="hotel"></div>
+    </div>
+
+    <script>
+      const hotelDiv = document.getElementById("hotel");
+      const bookedCount = document.getElementById("bookedCount");
+      const availableCount = document.getElementById("availableCount");
+
+      let rooms = JSON.parse(localStorage.getItem("rooms")) || [];
+
+      /* CREATE ROOMS */
+      if (rooms.length === 0) {
+        for (let floor = 1; floor <= 10; floor++) {
+          for (let r = 1; r <= 10; r++) {
+            rooms.push({
+              roomNo: floor * 100 + r,
+              floor,
+              booked: false,
+              guest: "",
+            });
+          }
+        }
+        save();
+      }
+
+      function save() {
+        localStorage.setItem("rooms", JSON.stringify(rooms));
+      }
+
+      /* LOGIN */
+      function login() {
+        let u = username.value;
+        let p = password.value;
+
+        if (u === "admin" && p === "1234") {
+          loginPage.classList.add("hidden");
+          dashboard.classList.remove("hidden");
+          showAllRooms();
+        } else {
+          loginMsg.innerText = "Invalid login!";
+        }
+      }
+
+      /* RENDER */
+      function render(list) {
+        hotelDiv.innerHTML = "";
+        list.forEach((room) => {
+          let div = document.createElement("div");
+          div.className = `room ${room.booked ? "booked" : "available"}`;
+          div.innerHTML = `
+            Room ${room.roomNo}<br>
+            Floor ${room.floor}<br>
+            ${room.booked ? room.guest : "Available"}
+        `;
+          div.onclick = () => toggleRoom(room.roomNo);
+          hotelDiv.appendChild(div);
+        });
+        updateStats();
+      }
+
+      /* BOOK / CANCEL */
+      function toggleRoom(no) {
+        let room = rooms.find((r) => r.roomNo === no);
+
+        if (!room.booked) {
+          let name = prompt("Enter Guest Name:");
+          if (!name) return;
+          room.booked = true;
+          room.guest = name;
+        } else {
+          if (confirm("Cancel booking?")) {
+            room.booked = false;
+            room.guest = "";
+          }
+        }
+        save();
+        showAllRooms();
+      }
+
+      /* STATS */
+      function updateStats() {
+        let booked = rooms.filter((r) => r.booked).length;
+        bookedCount.innerText = "Booked: " + booked;
+        availableCount.innerText = "Available: " + (100 - booked);
+      }
+
+      /* FILTERS */
+      function showAllRooms() {
+        render(rooms);
+      }
+
+      function showAvailableRooms() {
+        render(rooms.filter((r) => !r.booked));
+      }
+
+      function searchRoom() {
+        let num = searchRoom.value;
+        render(rooms.filter((r) => r.roomNo == num));
+      }
+
+      function filterByFloor() {
+        let f = floorFilter.value;
+        f === "all"
+          ? showAllRooms()
+          : render(rooms.filter((r) => r.floor == f));
+      }
+    </script>
+  </body>
+</html>
