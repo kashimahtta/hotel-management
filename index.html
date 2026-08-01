@@ -1,244 +1,267 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Kashi Palace - Hotel Management</title>
-
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        background: #f4f6f8;
-        margin: 0;
-        text-align: center;
-      }
-
-      .hidden {
-        display: none;
-      }
-
-      /* LOGIN */
-      .login {
-        margin-top: 120px;
-      }
-
-      .login input {
-        display: block;
-        margin: 10px auto;
-        padding: 10px;
-        width: 200px;
-      }
-
-      button {
-        padding: 10px 15px;
-        margin: 5px;
-        border: none;
-        background: #3498db;
-        color: white;
-        border-radius: 5px;
-        cursor: pointer;
-      }
-
-      button:hover {
-        background: #2980b9;
-      }
-
-      .controls {
-        margin: 15px;
-      }
-
-      .controls input,
-      select {
-        padding: 8px;
-        margin: 5px;
-      }
-
-      .stats {
-        font-weight: bold;
-        margin: 10px;
-      }
-
-      #hotel {
-        display: grid;
-        grid-template-columns: repeat(10, 1fr);
-        gap: 10px;
-        max-width: 900px;
-        margin: auto;
-        padding: 10px;
-      }
-
-      .room {
-        padding: 12px;
-        border-radius: 5px;
-        font-size: 12px;
-        cursor: pointer;
-      }
-
-      .available {
-        background: #2ecc71;
-        color: white;
-      }
-
-      .booked {
-        background: #e74c3c;
-        color: white;
-      }
-
-      /* MOBILE */
-      @media (max-width: 768px) {
-        #hotel {
-          grid-template-columns: repeat(5, 1fr);
-        }
-      }
-
-      @media (max-width: 480px) {
-        #hotel {
-          grid-template-columns: repeat(2, 1fr);
-        }
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kashi Palace Reservation</title>
+    <link rel="stylesheet" href="style.css" />
   </head>
-
   <body>
-    <!-- 🔐 LOGIN PAGE -->
-    <div id="loginPage" class="login">
-      <h2>Admin Login</h2>
-      <input id="username" placeholder="Username" />
-      <input id="password" type="password" placeholder="Password" />
-      <button onclick="login()">Login</button>
-      <p id="loginMsg"></p>
+    <div class="container">
+      <header>
+        <h1>Kashi Palace</h1>
+        <p>
+          Step-by-step hotel reservation experience for room availability,
+          preferences, food, billing, and airport drop-off.
+        </p>
+      </header>
+
+      <div class="card">
+        <div class="step-indicator" aria-label="Reservation steps">
+          <button type="button" onclick="showStep(0)">1. Availability</button>
+          <button type="button" onclick="showStep(1)">2. Category</button>
+          <button type="button" onclick="showStep(2)">3. Guests</button>
+          <button type="button" onclick="showStep(3)">4. Smoking</button>
+          <button type="button" onclick="showStep(4)">5. Bed Size</button>
+          <button type="button" onclick="showStep(5)">6. Food</button>
+          <button type="button" onclick="showStep(6)">7. Billing</button>
+          <button type="button" onclick="showStep(7)">8. Travel</button>
+        </div>
+
+        <section class="step" id="step-0">
+          <h2>Step 1: Enquiry about room availability</h2>
+          <div class="options">
+            <div
+              class="option availability-option"
+              data-value="Available"
+              onclick="chooseAvailability('Available')"
+            >
+              <span class="option-title">Available Rooms</span>
+              <span class="option-subtitle"
+                >Show rooms ready for booking now.</span
+              >
+            </div>
+            <div
+              class="option availability-option"
+              data-value="Waitlist"
+              onclick="chooseAvailability('Waitlist')"
+            >
+              <span class="option-title">Waitlist / Future</span>
+              <span class="option-subtitle"
+                >Request room if current inventory is full.</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <section class="step" id="step-1">
+          <h2>Step 2: Category of rooms</h2>
+          <div class="options">
+            <div
+              class="option category-option"
+              data-value="Standard"
+              onclick="chooseCategory('Standard')"
+            >
+              <span class="option-title">Standard</span>
+              <span class="option-subtitle"
+                >Comfortable stay for 1-2 guests.</span
+              >
+            </div>
+            <div
+              class="option category-option"
+              data-value="Deluxe"
+              onclick="chooseCategory('Deluxe')"
+            >
+              <span class="option-title">Deluxe</span>
+              <span class="option-subtitle"
+                >More space and premium amenities.</span
+              >
+            </div>
+            <div
+              class="option category-option"
+              data-value="Suite"
+              onclick="chooseCategory('Suite')"
+            >
+              <span class="option-title">Suite</span>
+              <span class="option-subtitle"
+                >Spacious room with separate seating area.</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <section class="step" id="step-2">
+          <h2>Step 3: Number of persons</h2>
+          <div class="form-row full">
+            <label for="guestCount">How many guests will stay?</label>
+            <input
+              id="guestCount"
+              type="number"
+              min="1"
+              max="10"
+              value="1"
+              onchange="updateGuestCount(this.value)"
+            />
+          </div>
+        </section>
+
+        <section class="step" id="step-3">
+          <h2>Step 4: Smoking or non-smoking room</h2>
+          <div class="options">
+            <div
+              class="option smoking-option"
+              data-value="No Smoking"
+              onclick="chooseSmoking('No Smoking')"
+            >
+              <span class="option-title">No Smoking</span>
+              <span class="option-subtitle"
+                >Recommended for a fresh and clean stay.</span
+              >
+            </div>
+            <div
+              class="option smoking-option"
+              data-value="Smoking"
+              onclick="chooseSmoking('Smoking')"
+            >
+              <span class="option-title">Smoking</span>
+              <span class="option-subtitle"
+                >For guests who prefer smoking rooms.</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <section class="step" id="step-4">
+          <h2>Step 5: Bed size selection</h2>
+          <div class="options">
+            <div
+              class="option bed-option"
+              data-value="King Size"
+              onclick="chooseBedSize('King Size')"
+            >
+              <span class="option-title">King Size Bed</span>
+              <span class="option-subtitle"
+                >Extra wide bed for ultimate comfort.</span
+              >
+            </div>
+            <div
+              class="option bed-option"
+              data-value="Queen Size"
+              onclick="chooseBedSize('Queen Size')"
+            >
+              <span class="option-title">Queen Size Bed</span>
+              <span class="option-subtitle"
+                >Perfect balance of space and convenience.</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <section class="step" id="step-5">
+          <h2>Step 6: Food ordering</h2>
+          <div class="options">
+            <div
+              class="option food-option"
+              data-value="Breakfast"
+              onclick="toggleFoodItem('Breakfast', 320)"
+            >
+              <span class="option-title">Breakfast</span>
+              <span class="option-subtitle">₹320 per set.</span>
+            </div>
+            <div
+              class="option food-option"
+              data-value="Lunch"
+              onclick="toggleFoodItem('Lunch', 520)"
+            >
+              <span class="option-title">Lunch</span>
+              <span class="option-subtitle">₹520 per set.</span>
+            </div>
+            <div
+              class="option food-option"
+              data-value="Dinner"
+              onclick="toggleFoodItem('Dinner', 520)"
+            >
+              <span class="option-title">Dinner</span>
+              <span class="option-subtitle">₹520 per set.</span>
+            </div>
+            <div
+              class="option food-option"
+              data-value="Snacks"
+              onclick="toggleFoodItem('Snacks', 180)"
+            >
+              <span class="option-title">Snacks</span>
+              <span class="option-subtitle">₹180 per order.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="step" id="step-6">
+          <h2>Step 7: Check out and billing procedure</h2>
+          <div class="alert">
+            Review your stay details and billing summary carefully before
+            confirming.
+          </div>
+          <div class="summary-card" id="summaryDetails"></div>
+        </section>
+
+        <section class="step" id="step-7">
+          <h2>Step 8: Travel desk service</h2>
+          <div class="options">
+            <div
+              class="option travel-option"
+              data-value="airport"
+              onclick="chooseTravel('airport')"
+            >
+              <span class="option-title">Airport drop-off</span>
+              <span class="option-subtitle"
+                >Arrange transport for guest to the airport.</span
+              >
+            </div>
+            <div
+              class="option travel-option"
+              data-value="none"
+              onclick="chooseTravel('none')"
+            >
+              <span class="option-title">No transfer needed</span>
+              <span class="option-subtitle"
+                >Guest will arrange their own airport transport.</span
+              >
+            </div>
+          </div>
+          <div class="summary-card">
+            <p id="travelNote">Choose an option to see the travel desk note.</p>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button
+            type="button"
+            class="secondary"
+            id="prevBtn"
+            onclick="prevStep()"
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            class="primary"
+            id="nextBtn"
+            onclick="nextStep()"
+          >
+            Next
+          </button>
+          <button
+            type="button"
+            class="primary hidden"
+            id="submitBtn"
+            onclick="submitBooking()"
+          >
+            Confirm Booking
+          </button>
+        </div>
+      </div>
     </div>
 
-    <!-- 🏨 DASHBOARD -->
-    <div id="dashboard" class="hidden">
-      <h1>🏨 Kashi Palace</h1>
-
-      <div class="stats">
-        <span id="bookedCount"></span> |
-        <span id="availableCount"></span>
-      </div>
-
-      <div class="controls">
-        <input type="number" id="searchRoom" placeholder="Search Room No" />
-        <button onclick="searchRoom()">Search</button>
-
-        <select id="floorFilter" onchange="filterByFloor()">
-          <option value="all">All Floors</option>
-          <script>
-            for (let i = 1; i <= 10; i++)
-              document.write(`<option value="${i}">Floor ${i}</option>`);
-          </script>
-        </select>
-
-        <button onclick="showAllRooms()">Show All</button>
-        <button onclick="showAvailableRooms()">Available</button>
-      </div>
-
-      <div id="hotel"></div>
-    </div>
-
-    <script>
-      const hotelDiv = document.getElementById("hotel");
-      const bookedCount = document.getElementById("bookedCount");
-      const availableCount = document.getElementById("availableCount");
-
-      let rooms = JSON.parse(localStorage.getItem("rooms")) || [];
-
-      /* CREATE ROOMS */
-      if (rooms.length === 0) {
-        for (let floor = 1; floor <= 10; floor++) {
-          for (let r = 1; r <= 10; r++) {
-            rooms.push({
-              roomNo: floor * 100 + r,
-              floor,
-              booked: false,
-              guest: "",
-            });
-          }
-        }
-        save();
-      }
-
-      function save() {
-        localStorage.setItem("rooms", JSON.stringify(rooms));
-      }
-
-      /* LOGIN */
-      function login() {
-        let u = username.value;
-        let p = password.value;
-
-        if (u === "admin" && p === "1234") {
-          loginPage.classList.add("hidden");
-          dashboard.classList.remove("hidden");
-          showAllRooms();
-        } else {
-          loginMsg.innerText = "Invalid login!";
-        }
-      }
-
-      /* RENDER */
-      function render(list) {
-        hotelDiv.innerHTML = "";
-        list.forEach((room) => {
-          let div = document.createElement("div");
-          div.className = `room ${room.booked ? "booked" : "available"}`;
-          div.innerHTML = `
-            Room ${room.roomNo}<br>
-            Floor ${room.floor}<br>
-            ${room.booked ? room.guest : "Available"}
-        `;
-          div.onclick = () => toggleRoom(room.roomNo);
-          hotelDiv.appendChild(div);
-        });
-        updateStats();
-      }
-
-      /* BOOK / CANCEL */
-      function toggleRoom(no) {
-        let room = rooms.find((r) => r.roomNo === no);
-
-        if (!room.booked) {
-          let name = prompt("Enter Guest Name:");
-          if (!name) return;
-          room.booked = true;
-          room.guest = name;
-        } else {
-          if (confirm("Cancel booking?")) {
-            room.booked = false;
-            room.guest = "";
-          }
-        }
-        save();
-        showAllRooms();
-      }
-
-      /* STATS */
-      function updateStats() {
-        let booked = rooms.filter((r) => r.booked).length;
-        bookedCount.innerText = "Booked: " + booked;
-        availableCount.innerText = "Available: " + (100 - booked);
-      }
-
-      /* FILTERS */
-      function showAllRooms() {
-        render(rooms);
-      }
-
-      function showAvailableRooms() {
-        render(rooms.filter((r) => !r.booked));
-      }
-
-      function searchRoom() {
-        let num = searchRoom.value;
-        render(rooms.filter((r) => r.roomNo == num));
-      }
-
-      function filterByFloor() {
-        let f = floorFilter.value;
-        f === "all"
-          ? showAllRooms()
-          : render(rooms.filter((r) => r.floor == f));
-      }
-    </script>
+    <script src="script.js"></script>
   </body>
 </html>
